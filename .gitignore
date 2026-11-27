@@ -21,3 +21,6 @@ models/
 *.pt
 *.pth
 *.onnx
+
+# Google Cloud credentials
+backend/secrets/
