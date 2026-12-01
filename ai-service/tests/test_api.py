@@ -72,6 +72,75 @@ def test_empty_file_rejected():
     assert response.status_code == 400
 
 
+ANALYSIS_FORM = {
+    "document_id": "d47f4ea2-b2e9-441c-bea4-634396625541",
+    "patient_id": "f40fa70a-eb86-4c42-8af7-072cc720355a",
+    "analysis_type": "ocr",
+    "document_type": "lab_report",
+}
+
+
+def test_analyze_ocr_accepts_backend_upload_and_returns_contract(monkeypatch):
+    import pymupdf
+
+    monkeypatch.delenv("AI_SERVICE_TOKEN", raising=False)
+    with pymupdf.open() as pdf:
+        page = pdf.new_page()
+        page.insert_text((72, 72), "Synthetic lab report\nHemoglobin: 13.5 g/dL")
+        content = pdf.tobytes()
+
+    response = client.post(
+        "/v1/analyze",
+        data=ANALYSIS_FORM,
+        files={"file": (ANALYSIS_FORM["document_id"], content, "application/pdf")},
+    )
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["model_name"]
+    assert result["summary"]
+    assert "Hemoglobin: 13.5 g/dL" in result["result_data"]["text"]
+    assert result["result_data"]["findings"]
+
+
+def test_analyze_ocr_rejects_invalid_pdf(monkeypatch):
+    monkeypatch.delenv("AI_SERVICE_TOKEN", raising=False)
+    response = client.post(
+        "/v1/analyze",
+        data=ANALYSIS_FORM,
+        files={"file": (ANALYSIS_FORM["document_id"], b"not a PDF", "application/pdf")},
+    )
+
+    assert response.status_code == 422
+
+
+def test_analyze_ocr_verifies_configured_service_token(monkeypatch):
+    monkeypatch.setenv("AI_SERVICE_TOKEN", "test-service-token")
+    upload = {"file": (ANALYSIS_FORM["document_id"], b"test", "image/gif")}
+
+    response = client.post("/v1/analyze", data=ANALYSIS_FORM, files=upload)
+    assert response.status_code == 401
+
+    response = client.post(
+        "/v1/analyze",
+        data=ANALYSIS_FORM,
+        files=upload,
+        headers={"Authorization": "Bearer test-service-token"},
+    )
+    assert response.status_code == 415
+
+
+def test_analyze_ocr_rejects_other_analysis_types(monkeypatch):
+    monkeypatch.delenv("AI_SERVICE_TOKEN", raising=False)
+    response = client.post(
+        "/v1/analyze",
+        data={**ANALYSIS_FORM, "analysis_type": "xray"},
+        files={"file": (ANALYSIS_FORM["document_id"], b"test", "image/png")},
+    )
+
+    assert response.status_code == 422
+
+
 def test_xray_preprocess_api_success(monkeypatch):
     def fake_preprocess(image_path, image_size, channels):
         return np.zeros((3, 224, 224), dtype=np.float32)
