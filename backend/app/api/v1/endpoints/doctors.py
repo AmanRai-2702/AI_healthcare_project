@@ -5,6 +5,7 @@ from app.api.deps import get_current_doctor
 from app.db.session import get_db
 from app.models.doctor import Doctor
 from app.schemas.doctor import DoctorResponse, DoctorUpdate
+from app.services.audit_service import audit, audit_read
 
 
 router = APIRouter(
@@ -16,7 +17,9 @@ router = APIRouter(
 @router.get("/me", response_model=DoctorResponse)
 def get_my_doctor_profile(
     current_doctor: Doctor = Depends(get_current_doctor),
+    db: Session = Depends(get_db),
 ):
+    audit_read(db, current_doctor.user_id, "doctor.read", "doctor", current_doctor.id)
     return current_doctor
 
 
@@ -32,6 +35,7 @@ def update_my_doctor_profile(
         setattr(current_doctor, field, value)
 
     try:
+        audit(db, current_doctor.user_id, "doctor.update", "doctor", current_doctor.id)
         db.commit()
         db.refresh(current_doctor)
         return current_doctor

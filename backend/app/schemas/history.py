@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
 MedicalRecordType = Literal[
@@ -20,12 +20,12 @@ class MedicalRecordCreate(BaseModel):
     source_document_id: UUID | None = None
     record_type: MedicalRecordType
     structured_data: dict[str, Any] = Field(default_factory=dict)
-    recorded_at: datetime | None = None
+    recorded_at: AwareDatetime | None = None
 
 
 class MedicalRecordUpdate(BaseModel):
     structured_data: dict[str, Any] | None = None
-    recorded_at: datetime | None = None
+    recorded_at: AwareDatetime | None = None
 
 
 class MedicalRecordResponse(BaseModel):

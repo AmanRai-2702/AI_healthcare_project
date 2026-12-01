@@ -9,6 +9,7 @@ from app.core.security import (
     verify_password,
     create_access_token,
 )
+from app.services.audit_service import audit
 
 
 def register_patient(db: Session, user_data: UserCreate) -> User:
@@ -42,6 +43,7 @@ def register_patient(db: Session, user_data: UserCreate) -> User:
     patient_profile = Patient(user_id=new_user.id)
 
     db.add(patient_profile)
+    audit(db, new_user.id, "auth.register", "user", new_user.id)
 
     try:
         db.commit()
@@ -65,14 +67,22 @@ def authenticate_user(
     )
 
     if not user:
+        audit(db, None, "auth.login_failed", "authentication")
+        db.commit()
         return None
 
     if not user.is_active:
+        audit(db, user.id, "auth.login_failed", "authentication")
+        db.commit()
         return None
 
     if not verify_password(password, user.password_hash):
+        audit(db, user.id, "auth.login_failed", "authentication")
+        db.commit()
         return None
 
     access_token = create_access_token(user.id)
+    audit(db, user.id, "auth.login", "user", user.id)
+    db.commit()
 
     return user, access_token

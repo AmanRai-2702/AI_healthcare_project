@@ -33,7 +33,7 @@ class AnalysisResponse(BaseModel):
     status: AnalysisStatus
     model_name: str | None = None
     summary: str | None = None
-    result_data: dict[str, Any] | None = None
+    result_data: dict[str, Any] | list | None = None
     error_message: str | None = None
     started_at: datetime | None = None
     completed_at: datetime | None = None

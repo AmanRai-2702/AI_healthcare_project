@@ -15,7 +15,7 @@ CLIENT_SECRET_FILE = SECRETS_DIR / "google-oauth-client.json"
 TOKEN_FILE = SECRETS_DIR / "google-drive-token.json"
 
 
-def get_drive_service():
+def get_drive_service(*, interactive: bool = False):
     """Authenticate the user and return an authorized Google Drive client."""
     if not CLIENT_SECRET_FILE.exists():
         raise FileNotFoundError(
@@ -33,6 +33,8 @@ def get_drive_service():
         credentials.refresh(Request())
 
     if not credentials or not credentials.valid:
+        if not interactive:
+            raise RuntimeError("Drive authorization required. Run the setup command locally.")
         flow = InstalledAppFlow.from_client_secrets_file(
             str(CLIENT_SECRET_FILE), SCOPES
         )
@@ -41,3 +43,8 @@ def get_drive_service():
     TOKEN_FILE.write_text(credentials.to_json(), encoding="utf-8")
 
     return build("drive", "v3", credentials=credentials)
+
+
+if __name__ == "__main__":
+    get_drive_service(interactive=True)
+    print("Google Drive authentication successful!")

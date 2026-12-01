@@ -16,6 +16,13 @@ class Settings(BaseSettings):
     JWT_SECRET_KEY: str = "development-only-change-this-secret"
     AI_SERVICE_URL: str = "http://localhost:8001"
     STORAGE_PATH: str = "./storage"
+    GOOGLE_DRIVE_FOLDER_ID: str = ""
+    MAX_UPLOAD_BYTES: int = 20 * 1024 * 1024
+    AI_TIMEOUT_SECONDS: float = 60.0
+    RAG_SERVICE_URL: str = "http://localhost:8001"
+    AI_SERVICE_TOKEN: str = ""
+    AUTH_RATE_LIMIT: int = 10
+    AUTH_RATE_WINDOW_SECONDS: int = 60
 
     model_config = SettingsConfigDict(
         env_file=".env",
