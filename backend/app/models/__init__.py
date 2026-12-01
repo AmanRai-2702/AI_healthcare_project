@@ -7,6 +7,7 @@ from app.models.analysis import Analysis
 from app.models.medical_record import MedicalRecord
 from app.models.conversation import Conversation, ChatMessage
 from app.models.audit_log import AuditLog
+from app.models.report import Report
 
 __all__ = [
     "User",
@@ -19,4 +20,5 @@ __all__ = [
     "Conversation",
     "ChatMessage",
     "AuditLog",
+    "Report",
 ]
