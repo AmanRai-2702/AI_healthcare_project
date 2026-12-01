@@ -19,7 +19,7 @@ htmlcov/
 # Generated data and model files
 data/raw/
 data/processed/
-models/
+/models/
 *.pt
 *.pth
 *.onnx
@@ -41,3 +41,6 @@ data/conversations.db*
 
 # Temporary files
 *.tmp
+
+# Google Cloud credentials
+backend/secrets/

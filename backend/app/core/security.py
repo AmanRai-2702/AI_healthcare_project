@@ -50,6 +50,7 @@ def decode_access_token(token: str) -> UUID:
         token,
         settings.JWT_SECRET_KEY,
         algorithms=[ALGORITHM],
+        options={"require": ["exp", "sub"]},
     )
 
     subject = payload.get("sub")

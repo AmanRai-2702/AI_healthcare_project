@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 from typing import Literal
 
@@ -35,7 +35,7 @@ class DocumentResponse(BaseModel):
     storage_provider: str
     processing_status: ProcessingStatus
 
-    clinical_date: datetime | None = None
+    clinical_date: date | None = None
     uploaded_at: datetime
     updated_at: datetime
 
@@ -50,4 +50,4 @@ class DocumentProcessingStatus(BaseModel):
 
 class DocumentMetadataUpdate(BaseModel):
     document_type: DocumentType | None = None
-    clinical_date: datetime | None = None
+    clinical_date: date | None = None

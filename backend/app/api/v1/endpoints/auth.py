@@ -4,6 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from app.schemas.user import UserCreate
 from app.api.deps import get_current_user
 from app.models.user import User
+from app.core.rate_limit import limit_auth
 
 from app.db.session import get_db
 from app.services.auth_service import (
@@ -25,6 +26,7 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
     "/register",
     response_model=RegistrationResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(limit_auth)],
 )
 def register(
     user_data: PatientRegistrationRequest,
@@ -60,6 +62,7 @@ def register(
 @router.post(
     "/login",
     response_model=LoginResponse,
+    dependencies=[Depends(limit_auth)],
 )
 def login(
     credentials: LoginRequest,

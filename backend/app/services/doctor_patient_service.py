@@ -6,6 +6,8 @@ from sqlalchemy.orm import Session
 
 from app.models.doctor_patient import DoctorPatient
 from app.models.patient import Patient
+from app.models.doctor import Doctor
+from app.services.audit_service import audit
 
 
 def create_access_request(
@@ -46,6 +48,9 @@ def create_access_request(
         db.add(relationship)
 
     try:
+        actor = db.get(Doctor, doctor_id)
+        db.flush()
+        audit(db, actor.user_id, "access.request", "doctor_patient", relationship.id)
         db.commit()
         db.refresh(relationship)
         return relationship
@@ -83,6 +88,8 @@ def update_relationship_status(
         relationship.granted_at = datetime.now(timezone.utc)
 
     try:
+        actor = db.get(Patient, patient_id)
+        audit(db, actor.user_id, "access." + new_status, "doctor_patient", relationship.id)
         db.commit()
         db.refresh(relationship)
         return relationship
@@ -113,7 +120,7 @@ def get_doctor_relationships(
     return list(
         db.scalars(
             select(DoctorPatient)
-            .where(DoctorPatient.doctor_id == doctor_id)
+            .where(DoctorPatient.doctor_id == doctor_id, DoctorPatient.status == "active")
             .order_by(DoctorPatient.created_at.desc())
         ).all()
     )

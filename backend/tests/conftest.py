@@ -1,8 +1,14 @@
+import os
 import sys
 from pathlib import Path
 
 # Add backend directory to sys.path so tests can run from project root or backend/
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+# Never connect tests to the user's configured database.
+os.environ["DATABASE_URL"] = "sqlite://"
+os.environ["ENVIRONMENT"] = "development"
+os.environ["JWT_SECRET_KEY"] = "synthetic-tests-only-secret-with-more-than-32-characters"
 
 import pytest
 from fastapi.testclient import TestClient
