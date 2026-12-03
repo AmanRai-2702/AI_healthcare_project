@@ -22,7 +22,7 @@ def create_document(db, user, patient_id, document_type, clinical_date, filename
             id=document_id, patient_id=patient_id, uploaded_by=user.id,
             document_type=document_type, clinical_date=clinical_date,
             original_filename=name, mime_type=mime, file_size_bytes=len(data),
-            file_checksum=hashlib.sha256(data).hexdigest(), storage_provider="google_drive",
+            file_checksum=hashlib.sha256(data).hexdigest(), storage_provider=getattr(storage, 'provider', 'google_drive'),
             storage_file_id=file_id, processing_status="uploaded",
         )
         db.add(document)

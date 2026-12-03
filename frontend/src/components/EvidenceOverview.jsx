@@ -1,0 +1,9 @@
+import {useEffect,useState} from 'react';
+import {request} from '../services/api';
+export default function EvidenceOverview({patientId}){
+  const [data,setData]=useState(null),[error,setError]=useState('');
+  useEffect(()=>{let active=true;request(`/patients/${patientId}/overview`).then(result=>{if(active)setData(result);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[patientId]);
+  if(error)return <div className="error" role="alert">{error}</div>;
+  if(!data)return <p>Loading evidence overview...</p>;
+  return <section className="card"><h2>Combined evidence overview</h2><div className="prototype">{data.notice}</div><h3 style={{marginTop:24}}>Reported measurements</h3>{!data.measurements.length?<p>No extracted measurements yet.</p>:<div className="table-wrap"><table><thead><tr><th>Measurement</th><th>Value</th><th>Unit</th><th>Report date</th><th>Source</th></tr></thead><tbody>{data.measurements.map((f,i)=><tr key={i}><td>{f.name}</td><td>{f.value}</td><td>{f.unit||'Not provided'}</td><td>{f.date||'Not provided'}</td><td>{f.filename}</td></tr>)}</tbody></table></div>}<h3 style={{marginTop:24}}>Experimental imaging outputs</h3>{!data.imaging.length?<p>No completed imaging analysis yet.</p>:data.imaging.map((f,i)=><article key={i} className="document"><strong>{f.label}</strong><p>{f.confidence!=null?`Model confidence: ${(f.confidence*100).toFixed(1)}%. Not a clinically validated probability.`:'Confidence not provided.'}</p><small>{f.filename} - {f.date||'Date not supplied'}</small></article>)}<details style={{marginTop:24}}><summary>Source analyses ({data.sources.length})</summary>{data.sources.map(s=><article key={s.analysis_id} className="document"><strong>{s.filename}</strong><p>{s.summary}</p><small>{s.model} - analysis {s.analysis_id}</small></article>)}</details></section>;
+}

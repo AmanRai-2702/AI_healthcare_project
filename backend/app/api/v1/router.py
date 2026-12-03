@@ -42,3 +42,6 @@ from app.api.v1.endpoints import documents, history, analyses, chat, reports
 
 for module in (documents, history, analyses, chat, reports):
     api_router.include_router(module.router)
+
+from app.api.v1.endpoints import overview
+api_router.include_router(overview.router)

@@ -1,0 +1,7 @@
+-r requirements-demo.txt
+scikit-learn>=1.5,<2
+langgraph>=1,<2
+httpx[socks]>=0.27,<1
+rapidocr>=3.10,<4
+onnxruntime>=1.20,<2
+# Optional semantic embeddings: pip install sentence-transformers

@@ -24,3 +24,7 @@ models/
 
 # Google Cloud credentials
 backend/secrets/
+
+# Local showcase processes and validation artifacts
+.demo-logs/
+.demo-private/

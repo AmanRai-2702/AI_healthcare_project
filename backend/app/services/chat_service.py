@@ -47,10 +47,12 @@ def send_message(db, patient, data, ai):
         "messages": [{"role": m.role, "content": m.content} for m in previous],
         "context": {
             "documents": [{"id": str(d.id), "document_type": d.document_type,
+                           "original_filename": d.original_filename,
                            "clinical_date": d.clinical_date.isoformat() if d.clinical_date else None} for d in documents],
             "medical_records": [{"id": str(r.id), "record_type": r.record_type,
                                  "recorded_at": r.recorded_at.isoformat(), "structured_data": r.structured_data} for r in records],
             "analyses": [{"id": str(a.id), "document_id": str(a.document_id),
+                          "created_at": a.created_at.isoformat(),
                           "summary": a.summary, "result_data": a.result_data} for a in analyses],
         },
     })

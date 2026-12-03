@@ -1,6 +1,8 @@
 """Private Drive storage. No public URLs or permission grants are created."""
 import io
 import logging
+from pathlib import Path
+from uuid import UUID
 
 from fastapi import HTTPException
 from googleapiclient.http import MediaIoBaseUpload, MediaIoBaseDownload
@@ -12,6 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 class DriveStorage:
+    provider = 'google_drive'
     def __init__(self, client=None):
         self.client = client
 
@@ -71,7 +74,36 @@ class DriveStorage:
 
 
 def get_storage():
+    if settings.STORAGE_PROVIDER == 'local_demo':
+        return LocalDemoStorage()
+    if settings.STORAGE_PROVIDER != 'google_drive':
+        raise HTTPException(503, 'Unknown document storage provider.')
     return DriveStorage()
+
+
+class LocalDemoStorage:
+    """Explicit offline rehearsal storage. Never selected automatically on Drive failure."""
+    provider = 'local_demo'
+
+    def path(self, file_id):
+        name = str(UUID(str(file_id)))
+        root = Path(settings.STORAGE_PATH).resolve()
+        root.mkdir(parents=True, exist_ok=True)
+        return root / name
+
+    def upload(self, name, data, mime):
+        with self.path(name).open('xb') as handle:
+            handle.write(data)
+        return name
+
+    def download(self, file_id):
+        path = self.path(file_id)
+        if path.stat().st_size > settings.MAX_UPLOAD_BYTES:
+            raise ValueError('File exceeds upload limit.')
+        return path.read_bytes()
+
+    def delete(self, file_id):
+        self.path(file_id).unlink(missing_ok=True)
 
 
 def storage_call(method, *args):
